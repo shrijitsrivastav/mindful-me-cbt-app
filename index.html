@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT Therapy App - Mindful Me</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1>🧘 Mindful Me</h1>
+            <p class="subtitle">CBT Therapy Application</p>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="app-nav">
+            <button class="nav-btn active" data-section="dashboard">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </button>
+            <button class="nav-btn" data-section="mood">
+                <i class="fas fa-smile"></i> Mood Tracker
+            </button>
+            <button class="nav-btn" data-section="thoughts">
+                <i class="fas fa-brain"></i> Thought Records
+            </button>
+            <button class="nav-btn" data-section="breathing">
+                <i class="fas fa-wind"></i> Breathing
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">😊</div>
+                        <div class="stat-content">
+                            <h3>Today's Mood</h3>
+                            <p id="todayMood" class="stat-value">No entry</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-content">
+                            <h3>Total Entries</h3>
+                            <p id="totalEntries" class="stat-value">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🔥</div>
+                        <div class="stat-content">
+                            <h3>Streak</h3>
+                            <p id="streak" class="stat-value">0 days</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="exportToJSON()">
+                        <i class="fas fa-download"></i> Export JSON
+                    </button>
+                    <button class="action-btn" onclick="exportToPDF()">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </button>
+                    <button class="action-btn" onclick="exportProgressForTherapist()">
+                        <i class="fas fa-user-md"></i> Export for Therapist
+                    </button>
+                </div>
+
+                <div class="recent-entries">
+                    <h3>Recent Activity</h3>
+                    <div id="recentList" class="entry-list">
+                        <p class="no-data">No entries yet. Start tracking your mood or thoughts!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mood Tracker Section -->
+            <section id="mood" class="section">
+                <div class="card">
+                    <h2>📊 How are you feeling today?</h2>
+                    <div class="mood-rating">
+                        <button class="mood-btn" data-mood="1" title="Very Bad">
+                            <span class="emoji">😢</span>
+                            <span class="label">Very Bad</span>
+                        </button>
+                        <button class="mood-btn" data-mood="2" title="Bad">
+                            <span class="emoji">☹️</span>
+                            <span class="label">Bad</span>
+                        </button>
+                        <button class="mood-btn" data-mood="3" title="Okay">
+                            <span class="emoji">😐</span>
+                            <span class="label">Okay</span>
+                        </button>
+                        <button class="mood-btn" data-mood="4" title="Good">
+                            <span class="emoji">😊</span>
+                            <span class="label">Good</span>
+                        </button>
+                        <button class="mood-btn" data-mood="5" title="Excellent">
+                            <span class="emoji">🤗</span>
+                            <span class="label">Excellent</span>
+                        </button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notes (optional)</label>
+                        <textarea id="moodNotes" placeholder="What's affecting your mood today?"></textarea>
+                    </div>
+
+                    <button class="btn primary" id="saveMoodBtn">Save Mood Entry</button>
+                </div>
+
+                <div class="card">
+                    <h3>📈 Mood History</h3>
+                    <div id="moodHistory" class="history-list">
+                        <p class="no-data">No mood entries yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Thought Records Section -->
+            <section id="thoughts" class="section">
+                <div class="card">
+                    <h2>🧠 Cognitive Thought Record</h2>
+                    <p class="card-description">Identify and challenge negative thought patterns using CBT techniques.</p>
+
+                    <div class="form-group">
+                        <label>1. Trigger Situation</label>
+                        <textarea id="thoughtTrigger" placeholder="What happened? Where were you? Who were you with?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>2. Automatic Thought</label>
+                        <textarea id="thoughtAutomatic" placeholder="What thoughts immediately came to mind?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>3. Challenge the Thought</label>
+                        <div class="challenges">
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="challenge-chk" id="challenge1">
+                                <span>Is there evidence against this thought?</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="challenge-chk" id="challenge2">
+                                <span>Would I say this to a friend in the same situation?</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="challenge-chk" id="challenge3">
+                                <span>Am I making assumptions without all the facts?</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="challenge-chk" id="challenge4">
+                                <span>Is this thought helpful or harmful?</span>
+                            </label>
+                        </div>
+                        <textarea id="thoughtChallenge" placeholder="What evidence contradicts this thought? How could a friend view this?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>4. Balanced/Reframed Thought</label>
+                        <textarea id="thoughtReframe" placeholder="What's a more balanced, realistic way to view this situation?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>5. Mood After Challenge (1-5)</label>
+                        <div class="mood-select">
+                            <select id="thoughtMoodAfter">
+                                <option value="">Select mood</option>
+                                <option value="1">😢 Very Bad</option>
+                                <option value="2">☹️ Bad</option>
+                                <option value="3">😐 Okay</option>
+                                <option value="4">😊 Good</option>
+                                <option value="5">🤗 Excellent</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn primary" id="saveThoughtBtn">Save Thought Record</button>
+                </div>
+
+                <div class="card">
+                    <h3>📝 Thought History</h3>
+                    <div id="thoughtHistory" class="history-list">
+                        <p class="no-data">No thought records yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Breathing Exercises Section -->
+            <section id="breathing" class="section">
+                <div class="card breathing-card">
+                    <h2>🌬️ 4-7-8 Breathing Technique</h2>
+                    <p class="card-description">A grounding breathing exercise to reduce anxiety and promote relaxation.</p>
+
+                    <div class="breathing-animation">
+                        <div id="breathCircle" class="breath-circle"></div>
+                        <div id="breathInstruction" class="breath-instruction">Ready to Begin</div>
+                        <div id="breathTimer" class="breath-timer">00:00</div>
+                    </div>
+
+                    <div class="breathing-controls">
+                        <button class="btn primary" id="startBreathing">Start Exercise</button>
+                        <button class="btn secondary" id="stopBreathing" disabled>Stop</button>
+                    </div>
+
+                    <div class="breathing-tips">
+                        <h3>How to Use:</h3>
+                        <ul>
+                            <li>**4 seconds**: Breathe in through your nose</li>
+                            <li>**7 seconds**: Hold your breath</li>
+                            <li>**8 seconds**: Exhale through your mouth</li>
+                        </ul>
+                        <p>Repeat for 4-8 cycles. Practice when you feel stressed or anxious.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
